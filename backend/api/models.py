@@ -46,3 +46,41 @@ class Enrollment(models.Model):
     
     class Meta:
         unique_together = ('student', 'event')
+
+class AttendanceRecord(models.Model):
+    STATUS_CHOICES = (
+        ('present', 'Present'),
+        ('late', 'Late'),
+        ('absent', 'Absent'),
+    )
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name='attendance_records')
+    student = models.ForeignKey(User, on_delete=models.CASCADE, related_name='attendance_records')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES)
+    timestamp = models.DateTimeField(auto_now_add=True)
+    date = models.DateField(auto_now_add=True)  # Added date field
+    time = models.TimeField(auto_now_add=True)  # Added time field
+    confidence_score = models.FloatField(help_text="Face recognition confidence")
+
+    class Meta:
+        unique_together = ('event', 'student', 'date')
+
+    def __str__(self):
+        return f"{self.student.username} - {self.event.name} - {self.status}"
+
+
+def default_expiry():
+    return timezone.now() + timedelta(hours=48)
+
+
+class EmailVerificationToken(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='verification_tokens')
+    token = models.CharField(max_length=128, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(default=default_expiry)
+    used = models.BooleanField(default=False)
+
+    def is_expired(self):
+        return timezone.now() > self.expires_at
+
+    def __str__(self):
+        return f"Token for {self.user.username} (used={self.used})"
