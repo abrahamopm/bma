@@ -159,3 +159,75 @@ def bytes_to_face_encoding(encoding_bytes: bytes) -> np.ndarray:
         Face encoding as numpy array
     """
     return np.frombuffer(encoding_bytes, dtype=np.float64)
+
+
+def recognize_faces_in_image(image_data: str, known_faces_dict: dict, tolerance: float = 0.6) -> list:
+    """
+    Detect multiple faces in an image and identify them against a dictionary of known faces.
+    
+    Args:
+        image_data: Base64 string of the image
+        known_faces_dict: Dict mapping {user_id: face_encoding_bytes}
+        tolerance: Distance tolerance for matching
+        
+    Returns:
+        List of dictionaries: [{'user_id': id, 'confidence': score}, ...]
+    """
+    results = []
+    
+    try:
+        # Decode image
+        if ',' in image_data:
+            image_data = image_data.split(',')[-1]
+        image_bytes = base64.b64decode(image_data)
+        
+        if not FACE_RECOGNITION_AVAILABLE:
+            logger.warning("Face recognition not available for batch processing")
+            return results
+
+        # Load image
+        image = face_recognition.load_image_file(io.BytesIO(image_bytes))
+        
+        # Find all faces
+        face_locations = face_recognition.face_locations(image)
+        if not face_locations:
+            return results
+            
+        # Encode all found faces
+        unknown_encodings = face_recognition.face_encodings(image, face_locations)
+        
+        # Prepare known faces for comparison
+        known_ids = list(known_faces_dict.keys())
+        known_encodings = []
+        for uid in known_ids:
+            # Convert bytes to numpy array
+            encoding_bytes = known_faces_dict[uid]
+            known_encodings.append(np.frombuffer(encoding_bytes, dtype=np.float64))
+            
+        if not known_encodings:
+            return results
+
+        # Compare each found face against all known faces
+        for unknown_encoding in unknown_encodings:
+            # face_distance returns array of distances to known_encodings
+            distances = face_recognition.face_distance(known_encodings, unknown_encoding)
+            
+            # Find the best match (smallest distance)
+            best_match_index = np.argmin(distances)
+            min_distance = distances[best_match_index]
+            
+            if min_distance <= tolerance:
+                matched_id = known_ids[best_match_index]
+                confidence = max(0.0, 1.0 - min(min_distance / tolerance, 1.0))
+                
+                # Check if this user is already in results (avoid duplicates if multiple faces match same person - rare but possible)
+                if not any(r['user_id'] == matched_id for r in results):
+                    results.append({
+                        'user_id': matched_id,
+                        'confidence': confidence
+                    })
+                    
+    except Exception as e:
+        logger.error(f"Error in batch face recognition: {str(e)}")
+        
+    return results
