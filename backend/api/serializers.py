@@ -3,10 +3,14 @@ from .models import User, Event, AttendanceRecord, Enrollment
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
+    has_face_enrolled = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'password', 'role', 'phone', 'is_email_verified')
+        fields = ('id', 'username', 'email', 'password', 'role', 'phone', 'has_face_enrolled', 'is_email_verified')
+
+    def get_has_face_enrolled(self, obj):
+        return obj.face_embedding is not None and len(obj.face_embedding) > 0
 
     def create(self, validated_data):
         user = User.objects.create_user(**validated_data)

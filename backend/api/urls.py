@@ -1,10 +1,12 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import AuthViewSet, EventViewSet, AttendanceViewSet
+from .views import AuthViewSet, EventViewSet, AttendanceViewSet, UserViewSet, EnrollmentViewSet
 
 router = DefaultRouter()
 router.register(r'events', EventViewSet, basename='events')
 router.register(r'attendance', AttendanceViewSet, basename='attendance')
+router.register(r'users', UserViewSet, basename='users')
+router.register(r'enrollments', EnrollmentViewSet, basename='enrollments')
 
 urlpatterns = [
     path('', include(router.urls)),
