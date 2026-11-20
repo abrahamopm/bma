@@ -29,6 +29,7 @@ class Event(models.Model):
     time = models.TimeField()
     duration = models.DurationField(help_text="Duration of the session")
     grace_period = models.IntegerField(default=15, help_text="Minutes allowed for late entry")
+    is_live = models.BooleanField(default=False, help_text="Is the session currently live for attendance?")
     join_code = models.CharField(max_length=6, unique=True, editable=False)
     
     def save(self, *args, **kwargs):
