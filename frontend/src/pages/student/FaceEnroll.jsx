@@ -1,7 +1,7 @@
 import React, { useRef, useState, useCallback } from 'react';
 import Webcam from 'react-webcam';
 import { motion } from 'framer-motion';
-import { Camera, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
+import { Camera, CheckCircle, AlertCircle, RefreshCw, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import { useNotification } from '../../context/NotificationContext';
@@ -12,15 +12,26 @@ const FaceEnroll = () => {
     const [capturing, setCapturing] = useState(false);
     const [capturedImage, setCapturedImage] = useState(null);
     const [status, setStatus] = useState('idle'); // idle, processing, success, error
+    const [cameraError, setCameraError] = useState(null);
     const { success, error: showError } = useNotification();
     const { refreshUserProfile } = useAuth();
     const navigate = useNavigate();
 
     const capture = useCallback(() => {
+        if (!webcamRef.current) return;
         const imageSrc = webcamRef.current.getScreenshot();
-        setCapturedImage(imageSrc);
-        processImage(imageSrc);
+        if (imageSrc) {
+            setCapturedImage(imageSrc);
+            processImage(imageSrc);
+        } else {
+            showError("Failed to capture image from camera.");
+        }
     }, [webcamRef]);
+
+    const handleCameraError = useCallback((error) => {
+        console.error("Camera Error:", error);
+        setCameraError("Camera access denied or unavailable. Please check permissions.");
+    }, []);
 
     const processImage = async (imageSrc) => {
         setStatus('processing');
@@ -60,6 +71,29 @@ const FaceEnroll = () => {
         setStatus('idle');
     };
 
+    const handleDelete = async () => {
+        if (!window.confirm('Are you sure you want to permanently delete your face data? This action cannot be undone.')) {
+            return;
+        }
+
+        try {
+            setStatus('processing');
+            // Backend uses reset_face action (POST) instead of DELETE on enroll_face
+            await api.post('/users/reset_face/');
+            success('Face data deleted successfully.');
+            setCapturedImage(null);
+            setStatus('idle');
+            await refreshUserProfile();
+        } catch (error) {
+            console.error(error);
+            setStatus('error');
+            const errorMessage = error.response?.data?.message || error.response?.data?.error || 'Failed to delete face data.';
+            showError(errorMessage);
+            // Reset to idle so user can try again or enroll
+            setTimeout(() => setStatus('idle'), 2000);
+        }
+    };
+
     return (
         <div className="max-w-4xl mx-auto p-6 min-h-full">
             <h1 className="text-3xl font-display font-bold mb-2">Face Enrollment</h1>
@@ -79,6 +113,11 @@ const FaceEnroll = () => {
                     <div className="relative rounded-full overflow-hidden w-64 h-64 border-4 border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)]">
                         {capturedImage ? (
                             <img src={capturedImage} alt="Captured" className="w-full h-full object-cover" />
+                        ) : cameraError ? (
+                            <div className="flex flex-col items-center justify-center w-full h-full bg-gray-800 text-gray-400 p-4 text-center">
+                                <AlertCircle className="w-8 h-8 text-red-500 mb-2" />
+                                <p className="text-sm">{cameraError}</p>
+                            </div>
                         ) : (
                             <Webcam
                                 audio={false}
@@ -86,6 +125,7 @@ const FaceEnroll = () => {
                                 screenshotFormat="image/jpeg"
                                 className="w-full h-full object-cover"
                                 videoConstraints={{ facingMode: "user" }}
+                                onUserMediaError={handleCameraError}
                             />
                         )}
 
@@ -131,6 +171,15 @@ const FaceEnroll = () => {
                         )}
                     </div>
                 </div>
+                {/* Delete Face Data Button - Positioned at bottom right of the container */}
+                <button
+                    onClick={handleDelete}
+                    className="absolute bottom-4 right-4 text-red-500 hover:text-red-400 p-2 rounded-full hover:bg-red-500/10 transition-colors flex items-center gap-2 text-sm font-medium"
+                    title="Delete Face Data"
+                >
+                    <Trash2 className="w-4 h-4" />
+                    <span className="hidden sm:inline">Delete Face Data</span>
+                </button>
             </div>
         </div>
     );
