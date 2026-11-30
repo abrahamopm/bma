@@ -122,16 +122,18 @@ class EventViewSet(viewsets.ModelViewSet):
         # 2. OR check if this user actually owns any events (fallback for role mismatches)
         is_host = (user.role and user.role.lower() == 'host') or Event.objects.filter(host=user).exists()
         
-        # Debug Logging
-        print(f"DEBUG: EventViewSet list user={user.username} role='{user.role}' inferred_host={is_host}")
+        logger.debug(
+            "EventViewSet list user=%s role=%r inferred_host=%s",
+            user.username, user.role, is_host
+        )
         
         if is_host:
             qs = Event.objects.filter(host=user).order_by('-date', '-time') # Added ordering for convenience
-            print(f"DEBUG: Returning HOST queryset count={qs.count()}")
+            logger.debug("Returning HOST queryset count=%s", qs.count())
             return qs
             
         qs = Event.objects.filter(enrollments__student=user).order_by('-date', '-time').distinct()
-        print(f"DEBUG: Returning STUDENT queryset count={qs.count()}")
+        logger.debug("Returning STUDENT queryset count=%s", qs.count())
         return qs
         
     def perform_create(self, serializer):
