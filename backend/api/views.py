@@ -130,7 +130,7 @@ class EventViewSet(viewsets.ModelViewSet):
             print(f"DEBUG: Returning HOST queryset count={qs.count()}")
             return qs
             
-        qs = Event.objects.filter(enrollments__student=user).order_by('-event__date')
+        qs = Event.objects.filter(enrollments__student=user).order_by('-date', '-time').distinct()
         print(f"DEBUG: Returning STUDENT queryset count={qs.count()}")
         return qs
         
@@ -148,9 +148,6 @@ class EventViewSet(viewsets.ModelViewSet):
             
             Enrollment.objects.create(student=request.user, event=event)
             return Response({"message": f"Joined {event.name}"})
-        except Event.DoesNotExist:
-            return Response({"error": "Invalid code"}, status=404)
-
         except Event.DoesNotExist:
             return Response({"error": "Invalid code"}, status=404)
 
@@ -219,7 +216,7 @@ class AttendanceViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         # Hosts see all attendance for their events, Students see their own
         user = self.request.user
-        if user.role == 'host':
+        if (user.role or '').lower() == 'host':
              return AttendanceRecord.objects.filter(event__host=user)
         return AttendanceRecord.objects.filter(student=user)
 
