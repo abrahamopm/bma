@@ -151,9 +151,6 @@ class EventViewSet(viewsets.ModelViewSet):
         except Event.DoesNotExist:
             return Response({"error": "Invalid code"}, status=404)
 
-        except Event.DoesNotExist:
-            return Response({"error": "Invalid code"}, status=404)
-
     @action(detail=True, methods=['post'])
     def start_session(self, request, pk=None):
         event = self.get_object()
