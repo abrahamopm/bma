@@ -130,7 +130,7 @@ class EventViewSet(viewsets.ModelViewSet):
             print(f"DEBUG: Returning HOST queryset count={qs.count()}")
             return qs
             
-        qs = Event.objects.filter(enrollments__student=user).order_by('-event__date')
+        qs = Event.objects.filter(enrollments__student=user).order_by('-date', '-time').distinct()
         print(f"DEBUG: Returning STUDENT queryset count={qs.count()}")
         return qs
         
