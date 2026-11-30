@@ -219,7 +219,7 @@ class AttendanceViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         # Hosts see all attendance for their events, Students see their own
         user = self.request.user
-        if user.role == 'host':
+        if (user.role or '').lower() == 'host':
              return AttendanceRecord.objects.filter(event__host=user)
         return AttendanceRecord.objects.filter(student=user)
 
