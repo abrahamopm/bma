@@ -1,6 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import AuthViewSet, EventViewSet, AttendanceViewSet, UserViewSet, EnrollmentViewSet
+from .views import AuthViewSet, EventViewSet, AttendanceViewSet, UserViewSet, EnrollmentViewSet, health
 
 router = DefaultRouter()
 router.register(r'events', EventViewSet, basename='events')
@@ -10,6 +10,7 @@ router.register(r'enrollments', EnrollmentViewSet, basename='enrollments')
 
 urlpatterns = [
     path('', include(router.urls)),
+    path('health/', health, name='health'),
     path('auth/signup/', AuthViewSet.as_view({'post': 'signup'})),
     path('auth/login/', AuthViewSet.as_view({'post': 'login'})),
     path('auth/verify-email/', AuthViewSet.as_view({'post': 'verify_email'})),
