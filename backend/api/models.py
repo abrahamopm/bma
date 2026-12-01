@@ -72,6 +72,10 @@ class AttendanceRecord(models.Model):
 
     class Meta:
         unique_together = ('event', 'student', 'date')
+        indexes = [
+            models.Index(fields=['event', 'date'], name='attendance_event_date_idx'),
+            models.Index(fields=['student', 'date'], name='attendance_student_date_idx'),
+        ]
 
     def __str__(self):
         return f"{self.student.username} - {self.event.name} - {self.status}"
