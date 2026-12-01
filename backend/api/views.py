@@ -1,6 +1,6 @@
 from rest_framework import viewsets, status, permissions
 from rest_framework.response import Response
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
 from django.conf import settings
@@ -22,6 +22,12 @@ import logging
 
 logger = logging.getLogger(__name__)
 # from django.shortcuts import get_object_or_404 -> Not needed if we catch DoesNotExist
+
+
+@api_view(['GET'])
+@permission_classes([permissions.AllowAny])
+def health(request):
+    return Response({'status': 'ok'})
 
 
 class AuthViewSet(viewsets.ViewSet):
