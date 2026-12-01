@@ -32,6 +32,11 @@ class Event(models.Model):
     is_live = models.BooleanField(default=False, help_text="Is the session currently live for attendance?")
     join_code = models.CharField(max_length=6, unique=True, editable=False)
     
+    class Meta:
+        indexes = [
+            models.Index(fields=['date', 'time'], name='event_date_time_idx'),
+        ]
+    
     def save(self, *args, **kwargs):
         if not self.join_code:
             self.join_code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
@@ -47,6 +52,9 @@ class Enrollment(models.Model):
     
     class Meta:
         unique_together = ('student', 'event')
+        indexes = [
+            models.Index(fields=['event', 'student'], name='enrollment_event_student_idx'),
+        ]
 
 class AttendanceRecord(models.Model):
     STATUS_CHOICES = (
@@ -64,6 +72,10 @@ class AttendanceRecord(models.Model):
 
     class Meta:
         unique_together = ('event', 'student', 'date')
+        indexes = [
+            models.Index(fields=['event', 'date'], name='attendance_event_date_idx'),
+            models.Index(fields=['student', 'date'], name='attendance_student_date_idx'),
+        ]
 
     def __str__(self):
         return f"{self.student.username} - {self.event.name} - {self.status}"
