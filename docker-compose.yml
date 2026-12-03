@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-biometric}
+      POSTGRES_USER: ${POSTGRES_USER:-biometric}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-biometric}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  pgdata:
