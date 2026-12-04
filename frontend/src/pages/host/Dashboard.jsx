@@ -29,7 +29,9 @@ const HostDashboard = () => {
     const fetchEvents = async () => {
         try {
             const response = await api.get('/events/');
-            setEvents(response.data);
+            // Handle both array (no pagination) and paginated response
+            const eventList = Array.isArray(response.data) ? response.data : (response.data.results || []);
+            setEvents(eventList);
         } catch (error) {
             console.error("Failed to fetch events", error);
         } finally {
@@ -135,7 +137,8 @@ const HostDashboard = () => {
             navigate('/host/live', { state: { eventId: event.id, eventName: event.name } });
         } catch (error) {
             console.error("Failed to start session", error);
-            showError("Failed to start session");
+            const msg = error.response?.data?.error || error.response?.data?.detail || "Failed to start session";
+            showError(msg);
         }
     };
 
