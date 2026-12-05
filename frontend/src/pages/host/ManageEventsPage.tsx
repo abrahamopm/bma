@@ -31,7 +31,8 @@ const ManageEventsPage: React.FC = () => {
         setLoading(true);
         try {
             const response = await api.get('/events/');
-            setEvents(response.data);
+            const eventList = Array.isArray(response.data) ? response.data : (response.data.results || []);
+            setEvents(eventList);
         } catch (error) {
             showError('Failed to fetch events');
         } finally {
@@ -79,8 +80,8 @@ const ManageEventsPage: React.FC = () => {
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h1 className="text-3xl font-display font-bold">Manage Events</h1>
-                    <p className="text-gray-400 mt-1">Create and manage your attendance sessions</p>
+                    <h1 className="text-3xl font-display font-bold text-gray-900 dark:text-white">Manage Events</h1>
+                    <p className="text-gray-600 dark:text-gray-300 mt-1">Create and manage your attendance sessions</p>
                 </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
@@ -104,8 +105,8 @@ const ManageEventsPage: React.FC = () => {
             </div>
 
             {/* Events List */}
-            <div className="bg-surface/30 backdrop-blur-md border border-white/5 rounded-2xl p-6">
-                <h2 className="text-xl font-bold mb-6">Your Events ({filteredEvents.length})</h2>
+            <div className="bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 rounded-2xl p-6">
+                <h2 className="text-xl font-bold mb-6 text-gray-900 dark:text-white">Your Events ({filteredEvents.length})</h2>
 
                 {loading ? (
                     <div className="flex items-center justify-center py-12">
@@ -119,7 +120,7 @@ const ManageEventsPage: React.FC = () => {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: index * 0.05 }}
-                                className="flex flex-col md:flex-row md:items-center justify-between p-5 bg-black/20 rounded-xl border border-white/5 hover:border-primary/30 transition-all group gap-4"
+                                className="flex flex-col md:flex-row md:items-center justify-between p-5 bg-gray-50 dark:bg-gray-700 rounded-xl border border-gray-100 dark:border-gray-600 hover:border-primary/30 transition-all group gap-4"
                             >
                                 <div className="flex-1">
                                     <div className="flex items-start gap-4">
