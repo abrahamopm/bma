@@ -81,8 +81,84 @@ const HostLiveSession = () => {
         return () => clearInterval(interval);
     }, [isSessionActive, captureAndRecognize]);
 
+    const [allEvents, setAllEvents] = useState([]);
+    const [loadingEvents, setLoadingEvents] = useState(false);
+
+    useEffect(() => {
+        if (!eventId) {
+            fetchMyEvents();
+        }
+    }, [eventId]);
+
+    const fetchMyEvents = async () => {
+        setLoadingEvents(true);
+        try {
+            const response = await api.get('/events/');
+            // Filter for events that are scheduled for today or generally available
+            // For simplicity, showing all non-live events the host can start
+            setAllEvents(response.data);
+        } catch (error) {
+            showError("Failed to fetch events");
+        } finally {
+            setLoadingEvents(false);
+        }
+    };
+
+    const handleStartSessionFromList = async (event) => {
+        try {
+            await api.post(`/events/${event.id}/start_session/`);
+            // Reload page with state to enter session mode
+            navigate('/host/live', { state: { eventId: event.id, eventName: event.name }, replace: true });
+        } catch (error) {
+            const msg = error.response?.data?.error || error.response?.data?.detail || "Failed to start session";
+            showError(msg);
+        }
+    };
+
     if (!eventId) {
-        return <div className="p-10 text-center">Invalid session parameters. <button onClick={() => navigate('/host/dashboard')}>Go Back</button></div>;
+        return (
+            <div className="h-screen flex flex-col items-center justify-center bg-gray-900 text-white p-6">
+                <div className="max-w-2xl w-full">
+                    <h1 className="text-3xl font-display font-bold mb-2 text-center">Select a Session to Start</h1>
+                    <p className="text-gray-400 text-center mb-8">Choose an event to begin live attendance tracking.</p>
+
+                    {loadingEvents ? (
+                        <div className="text-center">Loading events...</div>
+                    ) : (
+                        <div className="grid gap-4">
+                            {allEvents.length > 0 ? (
+                                allEvents.map(event => (
+                                    <div key={event.id} className="bg-gray-800 p-4 rounded-xl border border-gray-700 flex justify-between items-center hover:border-primary transition-colors">
+                                        <div>
+                                            <h3 className="font-bold text-lg">{event.name}</h3>
+                                            <p className="text-sm text-gray-400">{event.date} • {event.time}</p>
+                                        </div>
+                                        <button
+                                            onClick={() => handleStartSessionFromList(event)}
+                                            className="bg-primary hover:bg-primary/80 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2"
+                                        >
+                                            <Video className="w-4 h-4" />
+                                            Start Live
+                                        </button>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="text-center text-gray-500 py-8 bg-gray-800 rounded-xl">
+                                    No events found. Go to 'Manage Events' to create one.
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    <button
+                        onClick={() => navigate('/host/dashboard')}
+                        className="mt-8 mx-auto block text-gray-400 hover:text-white"
+                    >
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        );
     }
 
     return (
