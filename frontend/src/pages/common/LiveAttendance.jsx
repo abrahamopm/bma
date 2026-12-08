@@ -195,6 +195,7 @@ const LiveAttendance = () => {
                 ) : (
                     <>
                         <Webcam
+                            audio={false}
                             ref={webcamRef}
                             className="w-full h-full object-cover filter brightness-110 contrast-110 bg-black absolute inset-0"
                             videoConstraints={{ facingMode: "user" }}
