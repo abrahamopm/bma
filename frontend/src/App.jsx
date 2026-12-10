@@ -1,7 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
-import LandingPage from './pages/LandingPage';
 import Login from './pages/auth/Login.jsx';
 import Signup from './pages/auth/Signup.jsx';
 // import VerifyEmail from './pages/auth/VerifyEmail.jsx'; // COMMENTED OUT - Email verification disabled
@@ -11,7 +10,7 @@ import FaceEnroll from './pages/student/FaceEnroll.jsx';
 import LiveAttendance from './pages/common/LiveAttendance.jsx';
 import ProfilePage from './pages/common/ProfilePage';
 import ManageEventsPage from './pages/host/ManageEventsPage';
-import LiveTrackingPage from './pages/host/LiveTrackingPage';
+import HostLiveSession from './pages/host/LiveSession';
 import ReportsPage from './pages/host/ReportsPage';
 import MyAttendancePage from './pages/student/MyAttendancePage';
 import NotificationContainer from './components/NotificationContainer.jsx';
@@ -19,6 +18,9 @@ import ErrorBoundary from './components/ErrorBoundary.jsx';
 
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
+import { ThemeProvider } from './context/ThemeContext';
+
+import LandingPage from './pages/LandingPage';
 
 const PrivateRoute = ({ children, allowedRoles = [] }) => {
     const { user, loading } = useAuth();
@@ -57,7 +59,7 @@ const AppRoutes = () => {
                 {/* <Route path="/verify-email" element={<VerifyEmail />} /> */} {/* COMMENTED OUT - Email verification disabled */}
 
                 {/* Protected routes - with layout */}
-                <Route element={<Layout />}>
+                <Route path="/app" element={<Layout />}>
 
                     {/* Student Routes */}
                     <Route
@@ -122,7 +124,7 @@ const AppRoutes = () => {
                         path="host/live"
                         element={
                             <PrivateRoute allowedRoles={['host']}>
-                                <LiveTrackingPage />
+                                <HostLiveSession />
                             </PrivateRoute>
                         }
                     />
@@ -162,11 +164,13 @@ const AppRoutes = () => {
 function App() {
     return (
         <ErrorBoundary>
-            <NotificationProvider>
-                <AuthProvider>
-                    <AppRoutes />
-                </AuthProvider>
-            </NotificationProvider>
+            <ThemeProvider>
+                <NotificationProvider>
+                    <AuthProvider>
+                        <AppRoutes />
+                    </AuthProvider>
+                </NotificationProvider>
+            </ThemeProvider>
         </ErrorBoundary>
     );
 }
