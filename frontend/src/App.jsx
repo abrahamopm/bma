@@ -59,7 +59,7 @@ const AppRoutes = () => {
                 {/* <Route path="/verify-email" element={<VerifyEmail />} /> */} {/* COMMENTED OUT - Email verification disabled */}
 
                 {/* Protected routes - with layout */}
-                <Route path="/app" element={<Layout />}>
+                <Route element={<Layout />}>
 
                     {/* Student Routes */}
                     <Route
