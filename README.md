@@ -146,6 +146,21 @@ The system has not been deployed to the cloud yet due to the requirement for pai
 
 ---
 
+## ⚙️ **Configuration & Database (PostgreSQL)**
+
+The backend is configured through environment variables. Copy the template and adjust values:
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+*   `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, and `TIME_ZONE` control core Django settings. `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` accept comma-separated lists.
+*   `DATABASE_URL` selects the database:
+    *   Leave it empty/unset to use the zero-config local SQLite fallback (`backend/db.sqlite3`).
+    *   Set it to a PostgreSQL URL (e.g. `postgres://biometric:biometric@localhost:5432/biometric_attendance`) to use PostgreSQL.
+*   Email settings (`EMAIL_*`, `DEFAULT_FROM_EMAIL`) and link settings (`FRONTEND_VERIFY_URL`, `SITE_URL`) are optional for local development; email defaults to the console backend.
+
 ## 📸 **Screenshots**
 
 | **Dashboard (Light)** | **Login Page** |
