@@ -161,6 +161,29 @@ cp .env.example .env
     *   Set it to a PostgreSQL URL (e.g. `postgres://biometric:biometric@localhost:5432/biometric_attendance`) to use PostgreSQL.
 *   Email settings (`EMAIL_*`, `DEFAULT_FROM_EMAIL`) and link settings (`FRONTEND_VERIFY_URL`, `SITE_URL`) are optional for local development; email defaults to the console backend.
 
+### Quick Start with Docker Compose
+
+Requires Docker with the Compose plugin. From `biometric-attendance-system/`:
+
+```bash
+docker compose up --build
+```
+
+This starts PostgreSQL 16 (`db`) and Django (`backend`) on port `8000`. The backend waits for the database healthcheck, runs migrations automatically (`python manage.py migrate`), and then starts the development server. PostgreSQL data persists in the `pgdata` named volume.
+
+### Manual Local Run (with PostgreSQL)
+
+Start a PostgreSQL server (locally installed or via `docker compose up -d db`), create a `biometric` database/user, set `DATABASE_URL` in `backend/.env`, then:
+
+```bash
+cd backend
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+The health check endpoint is available without authentication at `GET /api/health/` and returns `{"status": "ok"}`.
+
 ## 📸 **Screenshots**
 
 | **Dashboard (Light)** | **Login Page** |
