@@ -184,6 +184,22 @@ python manage.py runserver
 
 The health check endpoint is available without authentication at `GET /api/health/` and returns `{"status": "ok"}`.
 
+### Frontend Configuration
+
+Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL` (must include the `/api` prefix):
+
+```bash
+cd frontend
+cp .env.example .env
+# VITE_API_BASE_URL=http://127.0.0.1:8000/api
+```
+
+Both `backend/.env` and `frontend/.env` are gitignored; only the `.env.example` templates are tracked.
+
+> **Security note:** For production, always set a strong, unique `SECRET_KEY`, set `DEBUG=False`, configure explicit `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` (never wildcard origins), use PostgreSQL with a non-default password, and serve the application over HTTPS.
+
+---
+
 ## 📸 **Screenshots**
 
 | **Dashboard (Light)** | **Login Page** |
