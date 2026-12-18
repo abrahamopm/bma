@@ -146,6 +146,60 @@ The system has not been deployed to the cloud yet due to the requirement for pai
 
 ---
 
+## ⚙️ **Configuration & Database (PostgreSQL)**
+
+The backend is configured through environment variables. Copy the template and adjust values:
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+*   `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, and `TIME_ZONE` control core Django settings. `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` accept comma-separated lists.
+*   `DATABASE_URL` selects the database:
+    *   Leave it empty/unset to use the zero-config local SQLite fallback (`backend/db.sqlite3`).
+    *   Set it to a PostgreSQL URL (e.g. `postgres://biometric:biometric@localhost:5432/biometric_attendance`) to use PostgreSQL.
+*   Email settings (`EMAIL_*`, `DEFAULT_FROM_EMAIL`) and link settings (`FRONTEND_VERIFY_URL`, `SITE_URL`) are optional for local development; email defaults to the console backend.
+
+### Quick Start with Docker Compose
+
+Requires Docker with the Compose plugin. From `biometric-attendance-system/`:
+
+```bash
+docker compose up --build
+```
+
+This starts PostgreSQL 16 (`db`) and Django (`backend`) on port `8000`. The backend waits for the database healthcheck, runs migrations automatically (`python manage.py migrate`), and then starts the development server. PostgreSQL data persists in the `pgdata` named volume.
+
+### Manual Local Run (with PostgreSQL)
+
+Start a PostgreSQL server (locally installed or via `docker compose up -d db`), create a `biometric` database/user, set `DATABASE_URL` in `backend/.env`, then:
+
+```bash
+cd backend
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+The health check endpoint is available without authentication at `GET /api/health/` and returns `{"status": "ok"}`.
+
+### Frontend Configuration
+
+Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_BASE_URL` (must include the `/api` prefix):
+
+```bash
+cd frontend
+cp .env.example .env
+# VITE_API_BASE_URL=http://127.0.0.1:8000/api
+```
+
+Both `backend/.env` and `frontend/.env` are gitignored; only the `.env.example` templates are tracked.
+
+> **Security note:** For production, always set a strong, unique `SECRET_KEY`, set `DEBUG=False`, configure explicit `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` (never wildcard origins), use PostgreSQL with a non-default password, and serve the application over HTTPS.
+
+---
+
 ## 📸 **Screenshots**
 
 | **Dashboard (Light)** | **Login Page** |
