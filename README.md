@@ -124,8 +124,8 @@ The system has not been deployed to the cloud yet due to the requirement for pai
 
 1.  **Clone the Repo**:
     ```bash
-    git clone https://github.com/your-username/biometric-attendance-system.git
-    cd biometric-attendance-system
+    git clone https://github.com/abrahamopm/bma.git
+    cd bma
     ```
 
 2.  **Backend Setup**:
@@ -163,7 +163,7 @@ cp .env.example .env
 
 ### Quick Start with Docker Compose
 
-Requires Docker with the Compose plugin. From `biometric-attendance-system/`:
+Requires Docker with the Compose plugin. From `bma/`:
 
 ```bash
 docker compose up --build
