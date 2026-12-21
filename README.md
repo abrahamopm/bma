@@ -124,7 +124,7 @@ The system has not been deployed to the cloud yet due to the requirement for pai
 
 1.  **Clone the Repo**:
     ```bash
-    git clone https://github.com/your-username/biometric-attendance-system.git
+    git clone https://github.com/abrahamopm/bma.git
     cd biometric-attendance-system
     ```
 
