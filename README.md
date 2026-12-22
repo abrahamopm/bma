@@ -9,7 +9,7 @@
   </h3>
   
   <p style="font-size: 1.1rem; color: #4b5563;">
-    <strong>Advisor:</strong> Ms. Nuniyat Kifle &nbsp;|&nbsp; <strong>Date:</strong> January 2026
+    <strong>Advisor:</strong> Ms. Nuniyat Kifle &nbsp;|&nbsp; <strong>Date:</strong> December 2026
   </p>
 
   <p>
@@ -23,7 +23,7 @@
 
   ![Project Status](https://img.shields.io/badge/Status-Completed-success?style=for-the-badge&logo=activity)
   ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge&logo=scale)
-  ![Version](https://img.shields.io/badge/Version-1.0.0-purple?style=for-the-badge&logo=git)
+  ![Version](https://img.shields.io/badge/Version-1.1.0-purple?style=for-the-badge&logo=git)
 
 </div>
 
