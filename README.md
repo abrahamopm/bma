@@ -9,7 +9,7 @@
   </h3>
   
   <p style="font-size: 1.1rem; color: #4b5563;">
-    <strong>Advisor:</strong> Ms. Nuniyat Kifle &nbsp;|&nbsp; <strong>Date:</strong> January 2026
+    <strong>Advisor:</strong> Ms. Nuniyat Kifle &nbsp;|&nbsp; <strong>Date:</strong> December 2026
   </p>
 
   <p>
