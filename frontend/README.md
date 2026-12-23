@@ -1,73 +1,50 @@
-# React + TypeScript + Vite
+# Biometric Attendance System — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite + Tailwind CSS client for the Biometric Attendance System.
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+cp .env.example .env   # PowerShell: Copy-Item .env.example .env
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Set `VITE_API_BASE_URL` in `.env` to the Django API root, including the `/api` prefix:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000/api
 ```
+
+## Scripts
+
+| Command | Purpose |
+| :--- | :--- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Type-check and build for production |
+| `npm run lint` | Run ESLint over the project |
+| `npm run preview` | Preview the production build locally |
+
+## Source Layout
+
+- `src/api/axios.js` — Axios instance; attaches the JWT access token and redirects to `/login` on `401`.
+- `src/context/` — auth, theme and toast notification providers.
+- `src/components/` — layout, sidebar, modals and student analytics widgets.
+- `src/pages/auth/` — login, signup and email-verification result screens.
+- `src/pages/student/` — student dashboard, face enrolment and attendance history.
+- `src/pages/host/` — host dashboard, event management, live session, live tracking and reports.
+- `src/pages/common/` — shared profile and live face check-in pages.
+
+## Routes and Auth Flow
+
+- Public routes: `/`, `/login`, `/signup`.
+- Protected role routes are wrapped by `PrivateRoute` in `src/App.jsx` under the shared `Layout`.
+  - Student: `/student/dashboard`, `/student/enroll`, `/student/check-in`, `/student/history`, `/student/profile`.
+  - Host: `/host/dashboard`, `/host/events`, `/host/live`, `/host/reports`, `/host/profile`.
+- Login stores the JWT access and refresh tokens in `localStorage`, then fetches the profile from `/users/me/`.
+- Signup currently redirects straight to login. Email verification is disabled in `AuthViewSet.signup`; `VerifyEmail.jsx` and the `/verify-email` route are kept for when verification is re-enabled.
+
+## Notes
+
+- The UI loads its display and body fonts from Google Fonts in `src/index.css`.
+- Theme preference is stored in `localStorage` under `theme`.
