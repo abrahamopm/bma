@@ -35,3 +35,16 @@ VITE_API_BASE_URL=http://127.0.0.1:8000/api
 - `src/pages/host/` — host dashboard, event management, live session, live tracking and reports.
 - `src/pages/common/` — shared profile and live face check-in pages.
 
+## Routes and Auth Flow
+
+- Public routes: `/`, `/login`, `/signup`.
+- Protected role routes are wrapped by `PrivateRoute` in `src/App.jsx` under the shared `Layout`.
+  - Student: `/student/dashboard`, `/student/enroll`, `/student/check-in`, `/student/history`, `/student/profile`.
+  - Host: `/host/dashboard`, `/host/events`, `/host/live`, `/host/reports`, `/host/profile`.
+- Login stores the JWT access and refresh tokens in `localStorage`, then fetches the profile from `/users/me/`.
+- Signup currently redirects straight to login. Email verification is disabled in `AuthViewSet.signup`; `VerifyEmail.jsx` and the `/verify-email` route are kept for when verification is re-enabled.
+
+## Notes
+
+- The UI loads its display and body fonts from Google Fonts in `src/index.css`.
+- Theme preference is stored in `localStorage` under `theme`.
