@@ -28,3 +28,10 @@ BSc in Computing and Software Engineering
 
 ---
 
+**Course Instructor / Project Sponsor:** Yibrah Gebrewahd (MSc.)
+
+**Academic Year:** 2026/27   ·   Year IV – Semester I
+
+**Submission Date:** 24 December 2026   ·   Document Version 1.0
+
+Prepared in accordance with the SECT-4231 Student Project Guideline
